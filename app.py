@@ -33,6 +33,11 @@ vectorizer = joblib.load('tfidf_vectorizer.pkl')
 label_encoder = joblib.load('label_encoder.pkl')
 
 # =========================
+# SESSION STATE RIWAYAT
+# =========================
+if "riwayat" not in st.session_state:
+    st.session_state.riwayat = []
+# =========================
 # CSS UI + HOVER EFFECT
 # =========================
 st.markdown("""
@@ -92,7 +97,7 @@ st.markdown("""
 # =========================
 # SIDEBAR
 # =========================
-menu = st.sidebar.selectbox("Menu", ["Home", "Input Teks", "Upload Excel"])
+menu = st.sidebar.selectbox("Menu", ["Home", "Input Teks", "Riwayat", "Upload Excel"])
 
 # =========================
 # HEADER
@@ -188,9 +193,46 @@ elif menu == "Input Teks":
                     st.error(hasil_svm.upper())
                 st.write(f"{confidence_svm:.2f}%")
                 st.progress(confidence_svm/100)
+                
+                st.session_state.riwayat.append({
+                    "Teks": teks,
+                    "Naive Bayes": hasil_nb,
+                    "NB (%)": round(confidence_nb, 2),
+                    "SVM": hasil_svm,
+                    "SVM (%)": round(confidence_svm, 2)
+                    })
 
         else:
             st.warning("Masukkan teks!")
+            
+            # =========================================================
+# RIWAYAT
+# =========================================================
+elif menu == "Riwayat":
+
+    st.markdown("## 📜 Riwayat Analisis Sentimen")
+
+    if len(st.session_state.riwayat) == 0:
+        st.info("Belum ada data riwayat.")
+    else:
+
+        df_riwayat = pd.DataFrame(st.session_state.riwayat)
+
+        st.dataframe(
+            df_riwayat,
+            use_container_width=True
+        )
+
+        st.download_button(
+            "📥 Download Riwayat",
+            df_riwayat.to_csv(index=False).encode("utf-8"),
+            file_name="riwayat_sentimen.csv",
+            mime="text/csv"
+        )
+
+        if st.button("🗑 Hapus Riwayat"):
+            st.session_state.riwayat = []
+            st.rerun()
 
 # =========================================================
 # UPLOAD EXCEL
